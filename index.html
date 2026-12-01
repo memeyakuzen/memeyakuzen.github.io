@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="めめ">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>体質チェックリスト</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;600&display=swap">
+<style>
+/* VOICE: やさしい図鑑。薬膳ごはん帖と同じ、ぽってりした手ざわり
+   IDEA: 1枚ずつめくる質問カードと、体質ごとの図鑑ページ
+   PICTURE: めめの描いた、芽が生えた猫たち
+   COLOUR and TYPE: 生成りに点々、黄・ピンク・若草 / Zen Maru Gothic + Noto Sans JP
+   LAYOUT: 1列。はじめに → 質問 → 結果 → 体質ページ */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;
+--bg:#FFFCF4;--ink:#393C39;--sub:#575A55;--card:#FFFFFF;--line:#EFE7D2;--sh:#F0E7CF;
+--yellow:#F3D57B;--yellowd:#E0BE58;--yellowbg:#FDF5DC;--pink:#F1B8A7;--pinkbg:#FDECE6;--pinkd:#D9735A;--green:#B5CDB0;--leaf:#5F8E58;--leafbg:#EAF2E7}
+*{box-sizing:border-box;min-width:0}
+p,li{line-break:strict}h2,h3{text-wrap:balance;line-break:strict}
+body{margin:0;background:var(--bg);background-image:radial-gradient(#F3E9CF 1px,transparent 1px);background-size:18px 18px;color:var(--ink);font:500 17px/1.75 "Noto Sans JP",sans-serif;letter-spacing:.02em;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+.maru,h1,h2,h3{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;font-weight:700}
+a{color:inherit}
+.wrap{max-width:640px;margin:0 auto;padding:clamp(18px,4vw,36px) 16px 56px;display:flex;flex-direction:column;gap:22px}
+[hidden]{display:none!important}
+.tag{font-size:14px;font-weight:700;color:var(--leaf)}
+header h1{font-size:clamp(28px,7vw,38px);line-height:1.2;margin:4px 0 2px}
+.sprout{width:1.05em;height:1.05em;vertical-align:-.12em;margin-right:6px}
+.by{font-size:14px;color:var(--sub)}.by b{color:var(--ink)}
+.box{background:var(--card);border-radius:24px;padding:22px 20px;box-shadow:0 4px 0 var(--sh)}
+.view{display:flex;flex-direction:column;gap:20px}
+.prof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.prof label,.fld{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px}
+.wide{grid-column:1/3}
+input{font:16px "Noto Sans JP",sans-serif;color:var(--ink);background:var(--bg);border:2px solid #E6DCC4;border-radius:12px;padding:10px 14px;min-height:50px;width:100%;max-width:100%;display:block;-webkit-appearance:none;appearance:none;text-align:left}
+input::-webkit-date-and-time-value{text-align:left}
+.seg{display:flex;gap:8px}
+.pill{flex:1;font:700 16px "Noto Sans JP",sans-serif;color:var(--ink);background:#fff;border:2px solid #E6DCC4;border-radius:12px;min-height:50px;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--pinkbg);border-color:var(--pink)}
+.note{font-size:14px;color:var(--sub);margin-top:12px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--pinkd);outline-offset:2px}
+.go{display:block;width:100%;border:0;border-radius:999px;background:var(--yellow);color:var(--ink);font:700 19px "Zen Maru Gothic",sans-serif;min-height:58px;box-shadow:0 4px 0 var(--yellowd);cursor:pointer;margin-top:18px;text-align:center;text-decoration:none;line-height:58px}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 var(--yellowd)}
+.err{color:var(--pinkd);font-weight:700;text-align:center;margin-top:10px}
+.hl{font-size:18px;display:flex;align-items:center;gap:8px}.hl::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--green);flex:none}
+.steps{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.steps li{display:flex;gap:10px;align-items:flex-start;font-weight:700}
+.steps i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;margin-top:5px;font-size:13px}
+.lead{margin-top:10px}
+.sns{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--leaf);text-decoration:none;border-bottom:2px solid var(--green)}
+.steps small{display:block;font-weight:500;color:var(--sub);font-size:14px}
+.ill{display:block;width:100%;height:auto}
+.tgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.tl{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff;border-radius:20px;padding:10px 8px 12px;box-shadow:0 3px 0 var(--sh);text-decoration:none;text-align:center}
+.tl svg{width:100%;max-width:160px;height:auto}
+.tl b{font:700 18px "Zen Maru Gothic",sans-serif}.tl small{font-size:12.5px;color:var(--sub)}
+/* quiz */
+.prog{display:flex;align-items:center;gap:12px}
+.track{flex:1;height:12px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px var(--line);overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--green);border-radius:999px;transition:width .3s}
+.cnt{font:700 16px "Zen Maru Gothic",sans-serif;white-space:nowrap}
+.qcard{background:var(--card);border-radius:28px;padding:26px 20px 22px;box-shadow:0 5px 0 var(--sh);display:flex;flex-direction:column;gap:18px;min-height:420px;position:relative;overflow:hidden}
+.qcard::before{content:"";position:absolute;width:90px;height:90px;border-radius:50%;background:var(--yellow);opacity:.35;right:-26px;top:-26px}
+.qn{align-self:flex-start;color:var(--pinkd);font-size:17px;position:relative}
+.qt{font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:clamp(22px,5.6vw,27px);line-height:1.5;min-height:3em}
+.ans{display:flex;flex-direction:column;gap:10px;margin-top:auto}
+.a{display:flex;align-items:center;gap:14px;text-align:left;border:0;border-radius:20px;background:var(--bg);box-shadow:0 3px 0 var(--sh),inset 0 0 0 2px #EFE4C8;min-height:62px;padding:8px 16px;font:700 18px "Noto Sans JP",sans-serif;color:var(--ink);cursor:pointer}
+.a .n{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-family:"Zen Maru Gothic",sans-serif;background:#fff;box-shadow:inset 0 0 0 2px #E8DFC8}
+.a[aria-pressed=true]{background:var(--pinkbg);box-shadow:0 3px 0 #EFC9BC,inset 0 0 0 3px var(--pinkd)}
+.a[aria-pressed=true] .n{background:var(--pinkd);color:#fff;box-shadow:none}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sm{border:0;background:#fff;color:var(--ink);font:700 15px "Noto Sans JP",sans-serif;border-radius:999px;padding:8px 16px;min-height:44px;box-shadow:0 2px 0 #EFE4C8;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.sm:disabled{opacity:.4;cursor:default}
+.slide{animation:sl .28s ease}
+@keyframes sl{from{opacity:0;transform:translateX(24px)}}
+/* result */
+.reveal{text-align:center;background:var(--yellowbg);border:2px dashed var(--yellow);border-radius:28px;padding:22px 16px 18px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.who{font-size:14px;color:var(--sub)}
+.big{font-size:clamp(32px,9vw,44px);line-height:1.2}
+.pc{font:700 20px "Zen Maru Gothic",sans-serif;color:var(--pinkd)}
+.reveal svg{width:min(260px,75%);height:auto;margin:6px 0 2px}
+.next{font-size:15px;margin-top:6px}.next a{font-weight:700}
+.rows{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.row{display:grid;grid-template-columns:3.6em minmax(0,1fr) 3.4em 1em;align-items:center;gap:10px;text-decoration:none;padding:8px 4px;border-radius:14px}
+.row:hover{background:var(--bg)}
+.row .nm{font:700 18px "Zen Maru Gothic",sans-serif}
+.row .m{height:18px;border-radius:999px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--line);overflow:hidden}
+.row .m i{display:block;height:100%;border-radius:999px}
+.row .v{text-align:right;font-weight:700;white-space:nowrap}
+.row .ar{color:var(--sub)}
+.legend{font-size:13.5px;color:var(--sub);margin-top:10px}
+.msg{background:var(--pinkbg);border-radius:22px;padding:18px 20px}
+.acts{display:flex;gap:10px;flex-wrap:wrap}.acts .sm{flex:1 1 160px;min-height:50px}
+.hist{display:flex;flex-direction:column;font-size:15px;margin-top:8px}
+.hist div{display:flex;justify-content:space-between;gap:12px;border-bottom:1.5px dotted #E3DAC3;padding:6px 0}
+.hist span:last-child{text-align:right;font-weight:700}
+.warn{font-size:14px;color:var(--sub)}
+/* type page */
+.hero{border-radius:28px;padding:22px 18px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.hero .y{font-size:15px;color:var(--sub)}
+.hero svg{width:min(300px,85%);height:auto;margin:6px 0}
+.hero .d{font:700 18px/1.6 "Zen Maru Gothic",sans-serif;text-wrap:balance}
+.ph{display:inline-block}
+.mine{display:inline-block;background:#fff;border-radius:999px;padding:2px 14px;font-weight:700;margin-top:6px}
+.sec{display:flex;flex-direction:column;gap:10px}
+.sec ul{margin:0;padding-left:1.2em;line-height:1.95}
+.lst{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(12em,1fr));gap:4px 16px}
+.lst li{display:flex;gap:8px;align-items:baseline}.lst li::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--dot,var(--yellowd));flex:none;transform:translateY(-2px)}
+.lst.no li::before{background:#C9C2B2}
+.others{display:flex;flex-wrap:wrap;gap:8px}
+.others a{background:#fff;border-radius:999px;padding:6px 14px;text-decoration:none;font-weight:700;box-shadow:0 2px 0 var(--sh);min-height:40px;display:inline-flex;align-items:center}
+footer{text-align:center;font-size:15px;color:var(--sub)}footer b{color:var(--ink)}
+@media(prefers-reduced-motion:reduce){.slide{animation:none}.track i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<span class="tag">無料で使えます</span>
+<h1><svg class="sprout" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44V22" stroke="#5F8E58" stroke-width="3" stroke-linecap="round" fill="none"/><path d="M24 26C14 26 8 20 7 10c10 0 16 5 17 16z" fill="#B5CDB0" stroke="#5F8E58" stroke-width="2.5" stroke-linejoin="round"/><path d="M24 22c1-10 7-16 17-16-1 10-7 16-17 16z" fill="#B5CDB0" stroke="#5F8E58" stroke-width="2.5" stroke-linejoin="round"/></svg>体質チェックリスト</h1>
+<p class="by">製作者　<b>めめ</b>（薬膳アドバイザー）</p>
+</header>
+
+<section id="vStart" class="view">
+<div class="box">
+<h2 style="font-size:22px;line-height:1.5">自分の体質を知って、<br>毎日をもっと心地よく</h2>
+<p class="lead">薬膳では、からだの傾向を8つの体質に分けて考えます。自分の体質がわかると、今の自分に合う食べ物や過ごし方が見えてきて、いつものごはん選びがぐっと楽しくなります。</p>
+<ul class="steps">
+<li><i>✓</i><span>あなたに強く出ている体質がわかる</span></li>
+<li><i>✓</i><span>体質に合う食べ物と、暮らしの養生がわかる</span></li>
+<li><i>✓</i><span>答えるのは、あてはまる度合いを選ぶだけ。約5分・登録なし</span></li>
+</ul>
+<div class="prof">
+<label class="wide">日付<input type="date" id="date"></label>
+<label>年齢<input type="number" id="age" inputmode="numeric" min="1" max="120" placeholder="例 42"></label>
+<div class="fld"><span id="sexl">性別</span><div class="seg" role="group" aria-labelledby="sexl"><button type="button" class="pill" data-sex="f" aria-pressed="true">女性</button><button type="button" class="pill" data-sex="m" aria-pressed="false">男性</button></div></div>
+</div>
+<p class="note" id="sexnote">月経についての質問が3つあります。閉経後の方などは、以前の状態で答えてください。</p>
+<button class="go" id="start" type="button">はじめる</button>
+<p class="err" id="err" hidden></p>
+</div>
+<div class="box">
+<h2 class="hl">8つの体質をくわしく見る</h2>
+<div class="tgrid" id="tgrid"></div>
+</div>
+</section>
+
+<section id="vQuiz" class="view" hidden aria-label="質問">
+<div class="prog"><div class="track"><i id="pf"></i></div><span class="cnt" id="pc">1 / 48</span></div>
+<div class="qcard" id="qc">
+<span class="qn maru" id="qn">Q1</span>
+<p class="qt" id="qt" aria-live="polite"></p>
+<div class="ans" role="group" aria-label="答え">
+<button type="button" class="a" data-v="0"><span class="n">0</span>ほとんどない</button>
+<button type="button" class="a" data-v="1"><span class="n">1</span>ときどきある</button>
+<button type="button" class="a" data-v="2"><span class="n">2</span>よくある</button>
+</div>
+</div>
+<div class="nav"><button type="button" class="sm" id="prev">← 前の質問</button><button type="button" class="sm" id="next">次へ →</button></div>
+</section>
+
+<section id="vResult" class="view" hidden aria-live="polite">
+<div class="reveal">
+<p class="who" id="who"></p>
+<p style="font-size:15px;margin-top:6px">いちばん強く出ているのは</p>
+<h2 class="big" id="head"></h2>
+<p class="pc" id="headpc"></p>
+<div id="headimg"></div>
+<a class="sm" id="headlink" href="#">この体質の養生を見る →</a>
+<p class="next" id="next2"></p>
+</div>
+<div class="box">
+<h3 class="hl">8つの体質のバランス</h3>
+<div class="rows" id="rows"></div>
+<p class="legend">色がついているのが、強く出ている体質です。体質名をタップすると、くわしい説明と養生が見られます。</p>
+</div>
+<p class="msg">体質はひとつに決めつけず、重なっているのがふつうです。季節や暮らしで変わっていくので、ときどきチェックして、今のからだに合うごはんを選んでいきましょう。</p>
+<div class="acts"><button type="button" class="sm" id="copy">結果をコピー</button><button type="button" class="sm" id="again">もう一度チェック</button></div>
+<div class="box" id="histbox" hidden><h3 class="hl">これまでの結果</h3><div class="hist" id="hist"></div><p class="note">この端末のブラウザにだけ残ります。 <button type="button" class="sm" id="clr" style="min-height:36px;font-size:13px;margin-left:6px">記録を消す</button></p></div>
+<p class="warn">このチェックは体質の傾向を知るためのもので、医療の診断ではありません。気になる症状が続くときは、医療機関に相談してください。</p>
+</section>
+
+<section id="vType" class="view" hidden></section>
+
+<footer class="maru">今日も、ぼちぼち養生。<br><b>めめ</b>｜暮らしに活かす薬膳<br><a class="sns" href="https://www.threads.com/@meme_yakuzen">Threadsで毎日のごはんと養生を発信中 @meme_yakuzen</a></footer>
+</div>
+
+<script>
+{
+const T=[
+{k:'kikyo',n:'気虚',r:'ききょ',c:'#E58B8B',bg:'#F9E1E1',d:'元気が出にくく、疲れやすいタイプ',
+ ex:'「気」は、からだを動かすエネルギーのようなもの。気が足りないと疲れやすく、胃腸の働きも弱くなりがちです。気は毎日の食事からつくられるので、胃腸をいたわることがいちばんの近道です。',
+ s:['疲れやすい','息切れしやすい','声に力がない','汗をかきやすい','風邪をひきやすい','食後に眠くなる'],
+ p:['無理をせず、しっかり休む','消化にやさしい食事をとる','よく噛んで食べる','適度にからだを動かす'],
+ f:['米','かぼちゃ','鶏肉','山芋','きのこ','大豆','なつめ','卵'],x:['冷たいもの','生ものの多い食事','食べすぎ']},
+{k:'kitai',n:'気滞',r:'きたい',c:'#8DB26E',bg:'#E4EDD9',d:'気の巡りが滞り、ストレスをためやすいタイプ',
+ ex:'気の流れが、どこかで渋滞しているタイプです。ストレスや緊張で、お腹や胸の張り、つかえる感じが出やすく、気分にも波が出やすくなります。香りのよい食材や、気持ちをゆるめる時間で巡らせましょう。',
+ s:['ため息が多い','ストレスで体調が変わる','胸やお腹が張る','喉がつかえる感じ','イライラしやすい','月経前に張る'],
+ p:['リラックスする時間をつくる','軽い運動で気を巡らせる','香りのよいものをとる','深呼吸をする'],
+ f:['みかん','しそ','玉ねぎ','セロリ','ミント','ジャスミン茶','レモン','みつ葉'],x:['我慢のしすぎ','食べてすぐ横になる','脂っこいもの']},
+{k:'kekkyo',n:'血虚',r:'けっきょ',c:'#D9737F',bg:'#F9E1E1',d:'血の量・栄養が不足し、顔色が悪くなりやすいタイプ',
+ ex:'「血（けつ）」は、からだのすみずみに栄養と潤いを運ぶもの。足りないと、顔色や肌、髪、爪に元気がなくなり、目の疲れや眠りの浅さにもつながります。血は胃腸でつくられるので、胃腸を整えることも大切です。',
+ s:['めまい・立ちくらみ','顔色が白っぽい','爪や髪のパサつき','眠りが浅い','目が疲れやすい','月経量が少ない'],
+ p:['血を補う食材をとる','胃腸を整えて血をつくる','睡眠をしっかりとる','目を使いすぎない'],
+ f:['なつめ','ほうれん草','レバー','ひじき','黒豆','ごま','卵','にんじん'],x:['夜更かし','目の使いすぎ','無理なダイエット']},
+{k:'ketsuo',n:'血瘀',r:'けつお',c:'#B86A8F',bg:'#F9E1E1',d:'血の巡りが滞り、冷えや痛み・くすみが出やすいタイプ',
+ ex:'血の流れがゆっくりになり、滞りやすいタイプです。冷えやストレス、運動不足などが重なると、同じ場所の痛みや、くすみ、シミなどが出やすくなります。温めて、動いて、巡らせるのが基本です。',
+ s:['同じ場所が痛む','顔色や唇のくすみ','シミができやすい','舌や唇が紫っぽい','あざができやすい','経血に塊がある'],
+ p:['からだを温めて血を巡らせる','同じ姿勢を長く続けない','適度に運動する','冷えを防ぐ'],
+ f:['黒きくらげ','玉ねぎ','生姜','にんにく','ねぎ','紅花','黒酢','シナモン'],x:['からだを冷やすこと','長時間同じ姿勢','脂っこいもの']},
+{k:'inkyo',n:'陰虚',r:'いんきょ',c:'#8C8FD6',bg:'#E3E4F7',d:'からだを潤す「陰液」が不足し、ほてりやすいタイプ',
+ ex:'「陰液」は、からだを潤して、熱をさましてくれる水分のこと。不足すると、ほてりや乾燥、寝汗などが出やすくなります。年齢とともに減りやすく、夜更かしや辛いものでも消耗します。',
+ s:['口や喉が渇く','手足がほてる','夕方から熱っぽい','寝汗をかく','便が硬い','肌や唇が乾燥する'],
+ p:['潤いを補う食材をとる','辛いもの・からだを温めすぎるものを控える','夜更かしをしない','からだを冷やしすぎない'],
+ f:['白きくらげ','山芋','豆腐','豆乳','ごま','クコの実','梨','れんこん'],x:['辛いもの・香辛料','お酒','夜更かし']},
+{k:'yokyo',n:'陽虚',r:'ようきょ',c:'#E7B04F',bg:'#FBEBCB',d:'からだを温める力が弱く、冷えやすいタイプ',
+ ex:'からだを温める力（陽気）が弱く、冷えが中心になるタイプです。手足だけでなく、お腹や腰まで冷えやすいのが特徴。温める食材と、冷やさない暮らしが養生の基本です。',
+ s:['手足が冷える','寒がり','冷えるとお腹をこわす','尿の量が多い','腰や膝がだるい','朝起きたときから冷えている'],
+ p:['からだを温める','冷たいものを控える','十分な睡眠をとる','お腹・腰・足元を冷やさない'],
+ f:['生姜','ねぎ','にんにく','えび','にら','鶏肉','くるみ','シナモン'],x:['冷たい飲み物・アイス','生野菜のとりすぎ','薄着']},
+{k:'tanshitsu',n:'痰湿',r:'たんしつ',c:'#6FA3D6',bg:'#DCEAF6',d:'余分な水分や老廃物がたまり、むくみやすいタイプ',
+ ex:'からだに余分な水分や老廃物（痰湿）がたまりやすいタイプです。胃腸が水分をうまくさばけないと、むくみや重だるさ、胃もたれが出やすくなります。湿気の多い季節はとくに気をつけましょう。',
+ s:['からだが重だるい','胃がもたれる','むくみやすい','痰が絡む','舌の苔が厚い','頭がぼんやり重い'],
+ p:['甘いもの・脂っこいものを控える','よく動いて代謝を上げる','温かいものをとる','湿気の多い環境を避ける'],
+ f:['はとむぎ','小豆','大根','きのこ','豆腐','生姜','ねぎ','海藻'],x:['甘いもの','脂っこいもの','冷たい飲み物']},
+{k:'shitsunetsu',n:'湿熱',r:'しつねつ',c:'#E58F4A',bg:'#FBE7C9',d:'余分な湿と熱がこもり、肌トラブルが出やすいタイプ',
+ ex:'余分な水分に熱が加わって、からだにこもっているタイプです。吹き出物や赤み、口の苦み、尿の色の濃さなどが出やすくなります。脂っこいものや甘いもの、お酒のとりすぎがきっかけになりやすいです。',
+ s:['口が苦い・粘つく','吹き出物や赤み','尿の色が濃い','便がすっきりしない','暑さや湿気に弱い','肌が脂っぽい'],
+ p:['辛いもの・脂っこいものを控える','熱と余分な水分を出す食材をとる','お酒を控える','睡眠をしっかりとる'],
+ f:['緑茶','きゅうり','トマト','小豆','豆腐','もやし','海藻','はとむぎ'],x:['揚げ物','お酒','甘いもの']}];
+const F=['疲れやすく、からだがだるいことが多い','少し動くと息切れしたり、息が上がりやすい','声に力がない、または話し続けると疲れる','特に暑くないのに汗をかきやすい、または少し動くだけで汗が出る','風邪をひきやすい、または季節の変わり目に体調を崩しやすい','食後にぐったりしたり、眠くなったりしやすい',
+'ため息をよくつく','ストレスや緊張によって体調が変わりやすい','胸・脇・お腹などが張りやすい','喉に何かつかえているような感じがすることがある','イライラしたり、気分が不安定になりやすい','月経前に胸や乳房、お腹が張りやすい（張りやすかった）',
+'めまいや立ちくらみが起こりやすい','顔色が白っぽい、または血色がよくない','爪が薄い・割れやすい、または髪がパサつきやすい','眠りが浅い・夢をよく見る・寝つきにくいことがある','目がかすむ・疲れやすいなど、目の不調が出やすい','月経量が少ない、または経血の色が淡いことが多い（多かった）',
+'刺すような痛みや、同じ場所に痛みが出やすい','顔色や唇が暗い・くすんで見えることがある','シミや色素沈着ができやすい','舌や唇の色が暗い・紫っぽく見えることがある','あざができやすい、または一度できると治りにくい','経血が暗い・紫っぽい、または血の塊が出やすい（出やすかった）',
+'口や喉が乾きやすい','手のひらや足の裏がほてることがある','夕方から夜に、ほてりや熱っぽさが出やすい','寝ている間に汗をかきやすい','便が乾燥して硬くなりやすい','肌・唇・鼻などが乾燥しやすい',
+'手足やからだが冷えやすい','寒がりで、暖かい場所や温かい飲食物を好む','冷えると下痢や軟便になりやすい','尿が透明に近く、量が多いことがある','腰や膝が冷えたり、冷えるとだるく感じることがある','朝起きたときからからだが冷えていて、温まるまで時間がかかる',
+'からだが重だるく、すっきりしないことが多い','胃が重い・もたれやすい','顔やからだがむくみやすい','痰が多い、または喉に痰が絡みやすい','舌の苔が厚い・ベタッとしていることが多い','頭やからだが重く、ぼんやりすることがある',
+'口の中が苦い・粘つくことがある','ニキビ・吹き出物・赤みが出やすい','尿の色が濃く、黄色くなりやすい','便がベタついたり、出てもすっきりしないことがある','暑さや湿気で不調が強くなりやすく、からだが重だるい','おりものが黄色っぽい・においが強い、陰部が蒸れたりかゆくなりやすい'];
+const M=F.slice();
+M[1]='少し動くと息切れしやすい';M[4]='風邪をひきやすく、回復に時間がかかる';M[11]='ストレスがたまると胃腸の調子を崩しやすい';
+M[14]='爪が薄い・割れやすい';M[15]='髪がパサつきやすい、または抜けやすい';M[17]='手足がしびれやすい';
+M[18]='同じ場所に刺すような痛みが出やすい';M[20]='あざができやすい、または治りにくい';M[22]='シミや色素沈着ができやすい';M[23]='舌の裏の血管が太く浮き出たり、紫っぽく見える';
+M[46]='暑さや湿気で体調が悪くなりやすい';M[47]='顔や頭皮が脂っぽく、ベタつきやすい';
+
+
+const INK='#3B4170';
+const PAGE='https://kaz17n1103-a11y.github.io/taishitsu/';
+function cat(t,label){
+ const S=(d,w=5,c=INK,f='none')=>`<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+ const E={
+  dot:`<circle cx="95" cy="88" r="4.5" fill="${INK}"/><circle cx="125" cy="88" r="4.5" fill="${INK}"/>`,
+  tired:S('M88 90h13M119 90h13',4),
+  closed:S('M88 87q6.5 6 13 0M119 87q6.5 6 13 0',4),
+  dizzy:`<circle cx="95" cy="88" r="5" fill="#fff" stroke="${INK}" stroke-width="3"/><circle cx="125" cy="88" r="5" fill="#fff" stroke="${INK}" stroke-width="3"/>`,
+  sad:S('M88 84l13 5M132 84l-13 5',4)+`<circle cx="95" cy="93" r="3.5" fill="${INK}"/><circle cx="125" cy="93" r="3.5" fill="${INK}"/>`};
+ const P={
+  kikyo:{e:'tired',sp:'droop',x:`<rect x="22" y="40" width="36" height="20" rx="5" fill="#fff" stroke="${INK}" stroke-width="3.5"/><rect x="58" y="45" width="5" height="10" rx="2" fill="${INK}"/><rect x="27" y="45" width="7" height="10" rx="2" fill="#E0603A"/>`+S('M164 58C158 68 158 74 164 76C170 74 170 68 164 58Z',3,INK,'#BFD9EA')},
+  yokyo:{e:'closed',x:S('M28 98q-7 7 0 14q7 7 0 14M192 98q7 7 0 14q-7 7 0 14',3.5),y:S('M68 116q42 18 84 0v12q-42 18-84 0z',4,INK,'#F3D57B')+S('M132 126l4 26 13-3-3-25',4,INK,'#F3D57B')},
+  kekkyo:{e:'dizzy',ch:0,fc:'#EEF1F8',x:S('M42 36C30 54 28 64 42 70C56 64 54 54 42 36Z',3.5,INK,'#fff')+`<path d="M33 60Q42 66 51 60Q50 68 42 69Q34 68 33 60Z" fill="#D9534F"/>`+S('M176 56a6 6 0 1 1-6-7a10 10 0 1 1 11 11',3)},
+  inkyo:{e:'closed',ch:2,m:S('M102 101Q110 108 118 101',3.5)+`<path d="M106 104Q110 112 114 104" fill="#F4A9A0"/>`,x:S('M50 70Q44 62 50 54T50 38M172 70Q178 62 172 54T172 38',3.5,'#E0603A')+S('M38 104C30 116 30 124 38 126C46 124 46 116 38 104Z',3,INK,'#BFD9EA')},
+  kitai:{e:'sad',m:S('M104 103h12',3.5),x:S('M40 46C24 44 18 58 28 64C38 70 54 64 52 54C50 44 32 46 30 56C28 66 46 72 56 62C64 52 52 40 40 46',3)},
+  ketsuo:{e:'tired',x:S('M30 50Q40 44 44 54T58 58M34 66Q44 60 48 70T62 74',4,'#D9534F')+S('M190 50Q180 44 176 54T162 58M186 66Q176 60 172 70T158 74',4,'#D9534F')},
+  tanshitsu:{e:'tired',x:S('M24 58a10 10 0 0 1 9-15a13 13 0 0 1 24 1a9 9 0 0 1 3 14z',3,INK,'#fff')+S('M34 70l-3 8M46 70l-3 8M58 70l-3 8',3,'#6FA3D6')},
+  shitsunetsu:{e:'closed',ch:1,x:S('M36 132q-9-10 0-20t0-20t0-20',4,'#E0603A')+S('M186 132q9-10 0-20t0-20',4,'#E0603A')+`<circle cx="80" cy="108" r="2.5" fill="#E0603A"/><circle cx="141" cy="104" r="2.5" fill="#E0603A"/>`}
+ }[t.k];
+ const big=P.ch===2,ch=P.ch===0?'':`<ellipse cx="84" cy="100" rx="${big?11:8}" ry="${big?6:4.5}" fill="${big?'#EE8577':'#F4A9A0'}" opacity="${P.ch?0.9:0.6}"/><ellipse cx="136" cy="100" rx="${big?11:8}" ry="${big?6:4.5}" fill="${big?'#EE8577':'#F4A9A0'}" opacity="${P.ch?0.9:0.6}"/>`;
+ return `<svg viewBox="0 0 220 180" role="img" aria-label="${label||t.n+'タイプの猫のイラスト'}">
+<circle cx="110" cy="98" r="80" fill="${t.bg}"/>
+<ellipse cx="110" cy="162" rx="60" ry="7" fill="#000" opacity=".06"/>
+${S('M150 148C176 152 186 128 172 112',5)}
+${S('M64 154C56 124 76 100 110 100S164 124 156 154Q154 162 110 162T64 154Z',5,INK,P.fc||'#fff')}
+<ellipse cx="92" cy="157" rx="10" ry="6.5" fill="#fff" stroke="${INK}" stroke-width="4.5"/><ellipse cx="128" cy="157" rx="10" ry="6.5" fill="#fff" stroke="${INK}" stroke-width="4.5"/>
+${P.y||''}
+${S('M70 82C66 62 68 50 74 46C80 44 92 52 100 62ZM150 82C154 62 152 50 146 46C140 44 128 52 120 62Z',5,INK,'#fff')}
+<path d="M80 68C79 60 80 55 83 54C86 54 90 57 92 60ZM140 68C141 60 140 55 137 54C134 54 130 57 128 60Z" fill="#F6C9C4"/>
+${P.sp==='droop'?S('M110 54Q112 38 100 34',4,'#5F8E58')+S('M100 34C90 34 84 40 84 52C94 50 100 44 100 34Z',3,'#5F8E58','#C9D6B6')+S('M101 35C108 30 118 32 122 42C112 44 104 42 101 35Z',3,'#5F8E58','#C9D6B6'):S('M110 54V34',4,'#5F8E58')+S('M110 42c-12 0-18-6-19-17 12 0 18 6 19 17z',3,'#5F8E58','#B5CDB0')+S('M110 37c1-12 7-19 19-19-1 12-7 19-19 19z',3,'#5F8E58','#B5CDB0')}
+<ellipse cx="110" cy="89" rx="45" ry="35" fill="${P.fc||'#fff'}" stroke="${INK}" stroke-width="5"/>
+${S('M64 92h-16M64 100l-15 4M156 92h16M156 100l15 4',3)}
+${E[P.e]}${ch}
+${P.m||S('M103 101q3.5 4 7 0q3.5 4 7 0',3.5)}
+${P.x}
+</svg>`;
+}
+const $=s=>document.querySelector(s);
+const K={};T.forEach(t=>K[t.k]=t);
+let sex='f',ans=Array(48).fill(null),cur=0,lock=false;
+const today=new Date(),pad=n=>String(n).padStart(2,'0');
+$('#date').value=`${today.getFullYear()}-${pad(today.getMonth()+1)}-${pad(today.getDate())}`;
+const L=()=>sex==='f'?F:M;
+const pct=v=>Math.round(v/12*100);
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function read(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+let lastRes=read('meme-last',null);
+$('#tgrid').innerHTML=T.map(t=>`<a class="tl" href="#${t.k}">${cat(t,'')}<b>${t.n}タイプ</b><small>${t.r}</small></a>`).join('');
+function view(v){['vStart','vQuiz','vResult','vType'].forEach(id=>$('#'+id).hidden=id!==v);window.scrollTo(0,0)}
+function route(){
+ const h=location.hash.slice(1);
+ if(K[h])return typePage(K[h]);
+ if(h==='result'&&lastRes)return view('vResult');
+ if(h==='quiz')return view('vQuiz');
+ view('vStart');
+}
+window.addEventListener('hashchange',route);
+function draw(){
+ $('#qn').textContent='Q'+(cur+1);$('#qt').textContent=L()[cur];
+ document.querySelectorAll('.a').forEach(b=>b.setAttribute('aria-pressed',ans[cur]===+b.dataset.v));
+ $('#pf').style.width=(ans.filter(a=>a!==null).length/48*100)+'%';$('#pc').textContent=`${cur+1} / 48`;
+ $('#prev').disabled=cur===0;$('#next').disabled=ans[cur]===null;
+ $('#next').textContent=cur===47?'結果を見る →':'次へ →';
+ const c=$('#qc');c.classList.remove('slide');void c.offsetWidth;c.classList.add('slide');
+}
+function go(i){if(i>47){finish();return}cur=Math.max(0,i);draw()}
+document.querySelectorAll('[data-sex]').forEach(b=>b.addEventListener('click',()=>{
+ sex=b.dataset.sex;document.querySelectorAll('[data-sex]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#sexnote').hidden=sex!=='f';
+}));
+$('#start').addEventListener('click',()=>{
+ const ag=+$('#age').value;if(!(ag>=1&&ag<=120)){$('#err').textContent='年齢を数字で入れてください';$('#err').hidden=false;$('#age').focus();return}
+ $('#err').hidden=true;const f=ans.indexOf(null);cur=f<0?0:f;location.hash='quiz';draw();
+});
+document.querySelectorAll('.a').forEach(b=>b.addEventListener('click',()=>{
+ if(lock)return;ans[cur]=+b.dataset.v;
+ document.querySelectorAll('.a').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ lock=true;setTimeout(()=>{lock=false;const nx=ans.findIndex((a,i)=>a===null&&i>cur);go(nx>=0?nx:(ans.includes(null)?ans.indexOf(null):48))},260);
+}));
+$('#prev').addEventListener('click',()=>go(cur-1));
+$('#next').addEventListener('click',()=>{if(ans[cur]!==null)go(cur+1)});
+document.addEventListener('keydown',e=>{if($('#vQuiz').hidden||e.target.tagName==='INPUT')return;if(['0','1','2'].includes(e.key))document.querySelector(`.a[data-v="${e.key}"]`).click();if(e.key==='ArrowLeft'&&cur>0)go(cur-1)});
+function fmtDate(s){const [y,m,d]=s.split('-');return y?`${y}年${+m}月${+d}日`:''}
+function finish(){
+ const who=`${fmtDate($('#date').value)} ・ ${$('#age').value.trim()}歳 ・ ${sex==='f'?'女性':'男性'}`;
+ const sc={};T.forEach((t,k)=>sc[t.k]=ans.slice(k*6,k*6+6).reduce((a,b)=>a+b,0));
+ lastRes={who,sc,sex};store('meme-last',lastRes);
+ const sorted=T.map(t=>({...t,v:sc[t.k]})).sort((a,b)=>b.v-a.v);
+ const top=sorted[0].v>=4?sorted.filter(t=>t.v===sorted[0].v).slice(0,2):[];
+ const h=read('meme-taishitsu',[]);h.unshift({w:who,m:top.map(t=>t.n).join('・')||'バランス型'});store('meme-taishitsu',h.slice(0,12));
+ renderResult();location.hash='result';
+}
+function renderResult(){
+ const {who,sc}=lastRes;
+ const sorted=T.map(t=>({...t,v:sc[t.k]})).sort((a,b)=>b.v-a.v);
+ const top=sorted[0].v>=4?sorted.filter(t=>t.v===sorted[0].v).slice(0,2):[];
+ $('#who').textContent=who;
+ if(top.length){
+  $('#head').textContent=top.map(t=>t.n).join('・')+'タイプ';
+  $('#headpc').textContent=pct(top[0].v)+'%';
+  $('#headimg').innerHTML=cat(top[0]);$('#headimg').hidden=false;
+  $('#headlink').href='#'+top[0].k;$('#headlink').hidden=false;
+ }else{$('#head').textContent='バランス型';$('#headpc').textContent='目立った偏りは少ない状態です';$('#headimg').hidden=true;$('#headlink').hidden=true}
+ const rest=sorted.filter(t=>!top.includes(t));
+ const sv=rest.length&&rest[0].v>0?rest[0].v:-1;const second=rest.filter(t=>t.v===sv).slice(0,2);
+ $('#next2').innerHTML='';
+ if(top.length&&second.length){$('#next2').append('次に高いのは ');second.forEach((t,i)=>{const a=document.createElement('a');a.href='#'+t.k;a.textContent=`${t.n}（${pct(t.v)}%）`;if(i)$('#next2').append('・');$('#next2').append(a)})}
+ $('#rows').innerHTML=sorted.map(t=>{const on=top.includes(t),sc=second.includes(t);const col=on?t.c:sc?t.c+'99':'#DDD5C2';return `<a class="row" href="#${t.k}"><span class="nm" style="color:${on?t.c:'inherit'}">${t.n}</span><span class="m"><i style="width:${Math.max(pct(t.v),2)}%;background:${col}"></i></span><span class="v">${pct(t.v)}%</span><span class="ar" aria-hidden="true">›</span></a>`}).join('');
+ const h=read('meme-taishitsu',[]);$('#histbox').hidden=!h.length;
+ $('#hist').innerHTML=h.map(()=>'<div><span></span><span></span></div>').join('');
+ [...$('#hist').children].forEach((d,i)=>{d.children[0].textContent=h[i].w;d.children[1].textContent=h[i].m});
+}
+const MS={kitai:['月経前に張る','ストレスで胃腸をこわす'],kekkyo:['月経量が少ない','手足がしびれる'],ketsuo:['経血に塊がある','舌の裏の血管が目立つ']};
+function typePage(t){
+ const sx=lastRes?lastRes.sex:sex;const signs=t.s.map(x=>sx==='m'&&MS[t.k]&&MS[t.k][0]===x?MS[t.k][1]:x);
+ const mine=lastRes?`<span class="mine">あなたの結果：${pct(lastRes.sc[t.k])}%</span>`:'';
+ $('#vType').innerHTML=`
+ <div class="nav"><a class="sm" href="${lastRes?'#result':'#'}">← ${lastRes?'結果にもどる':'はじめにもどる'}</a></div>
+ <div class="hero" style="background:#fff;box-shadow:0 4px 0 var(--sh)">
+  <h2 class="big">${t.n}タイプ</h2><p class="y">（${t.r}）</p>
+  ${cat(t)}
+  <p class="d">${t.d.split('、').map((x,i,arr)=>`<span class="ph">${x}${i<arr.length-1?'、':''}</span>`).join('')}</p>${mine}
+ </div>
+ <div class="box sec"><h3 class="hl">どんなタイプ？</h3><p>${t.ex}</p></div>
+ <div class="box sec"><h3 class="hl">こんなサインが出やすい</h3><ul class="lst" style="--dot:${t.c}">${signs.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ <div class="box sec"><h3 class="hl">暮らしの養生</h3><ul>${t.p.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ <div class="box sec"><h3 class="hl">おすすめの食べ物</h3><ul class="lst" style="--dot:${t.c}">${t.f.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <p style="font-weight:700;margin-top:6px">控えめにしたいもの</p><ul class="lst no">${t.x.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+ <div class="box sec"><h3 class="hl">ほかの体質</h3><div class="others">${T.filter(o=>o!==t).map(o=>`<a href="#${o.k}">${o.n}</a>`).join('')}</div></div>
+ <p class="warn">体質の傾向を知るための目安で、医療の診断ではありません。</p>`;
+ view('vType');
+}
+$('#copy').addEventListener('click',async e=>{if(!lastRes)return;const s=T.map(t=>({...t,v:lastRes.sc[t.k]})).sort((a,b)=>b.v-a.v);try{await navigator.clipboard.writeText(`体質チェックリスト（めめ）\n${lastRes.who}\n`+s.map(t=>`${t.n} ${pct(t.v)}%`).join('\n')+`\n\nあなたもチェックしてみてね\n${PAGE}\n\nめめのThreads\nhttps://www.threads.com/@meme_yakuzen`);e.target.textContent='コピーしました'}catch(err){e.target.textContent='コピーできませんでした'}});
+$('#clr').addEventListener('click',()=>{store('meme-taishitsu',[]);$('#histbox').hidden=true});
+$('#again').addEventListener('click',()=>{ans=Array(48).fill(null);cur=0;location.hash=''});
+if(lastRes)renderResult();
+route();
+}
+</script>
+</body>
+</html>
