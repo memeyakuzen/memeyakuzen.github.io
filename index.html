@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <meta name="author" content="めめ">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="48の質問に答えるだけ。薬膳の8つの体質のうち、あなたに強く出ている体質と、合う食べ物・養生がわかります。無料・登録なし・約5分。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="体質チェックリスト｜めめ 暮らしに活かす薬膳">
+<meta property="og:description" content="48の質問で、8つの体質と合う食べ物がわかる。無料・登録なし・約5分。">
+<meta property="og:url" content="https://memeyakuzen.github.io/">
+<meta property="og:image" content="https://memeyakuzen.github.io/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
 <title>体質チェックリスト</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;600&display=swap">
 <style>
@@ -244,7 +251,7 @@ M[46]='暑さや湿気で体調が悪くなりやすい';M[47]='顔や頭皮が�
 
 
 const INK='#3B4170';
-const PAGE='https://kaz17n1103-a11y.github.io/taishitsu/';
+const PAGE=/github\.io$|netlify\.app$|pages\.dev$/.test(location.hostname)?location.origin+location.pathname:'https://claude.ai/artifact/SWuncJDnP3XomUUS1Yrvrm';
 function cat(t,label){
  const S=(d,w=5,c=INK,f='none')=>`<path d="${d}" fill="${f}" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
  const E={
